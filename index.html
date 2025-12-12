@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CastorDoc × Google Cloud | Automated Data Catalog</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        :root {
+            --primary-blue: #1a73e8;
+            --google-blue: #4285f4;
+            --google-green: #34a853;
+            --google-yellow: #fbbc05;
+            --google-red: #ea4335;
+            --dark-bg: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.8);
+            --text-light: #f8fafc;
+            --text-gray: #94a3b8;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated background particles */
+        .particles {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: rgba(66, 133, 244, 0.1);
+            border-radius: 50%;
+            animation: float 15s infinite linear;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(20px, 50px) rotate(90deg); }
+            50% { transform: translate(0, 100px) rotate(180deg); }
+            75% { transform: translate(-20px, 50px) rotate(270deg); }
+        }
+
+        /* Header & Navigation */
+        header {
+            padding: 2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideDown 1s ease-out;
+        }
+
+        @keyframes slideDown {
+            from { transform: translateY(-100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 2rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary-blue), #60a5fa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .google-badge {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            border: 1px solid rgba(66, 133, 244, 0.3);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(66, 133, 244, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(66, 133, 244, 0); }
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 6rem 5% 8rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 2rem;
+            background: linear-gradient(90deg, #60a5fa, #93c5fd, #dbeafe);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 5s infinite alternate;
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            max-width: 800px;
+            margin: 0 auto 3rem;
+            color: var(--text-gray);
+            line-height: 1.6;
+        }
+
+        .cta-button {
+            display: inline-flex;
+            align-items: center;
+            gap: 1rem;
+            background: linear-gradient(90deg, var(--google-blue), var(--primary-blue));
+            color: white;
+            padding: 1.2rem 2.5rem;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 30px rgba(66, 133, 244, 0.3);
+            animation: buttonFloat 3s ease-in-out infinite;
+        }
+
+        @keyframes buttonFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(66, 133, 244, 0.5);
+        }
+
+        /* Integration Showcase */
+        .integration-showcase {
+            padding: 0 5% 8rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 5rem;
+            position: relative;
+            display: inline-block;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 10%;
+            width: 80%;
+            height: 4px;
+            background: linear-gradient(90deg, transparent, var(--google-blue), transparent);
+            border-radius: 2px;
+        }
+
+        .integration-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 2.5rem;
+            perspective: 1000px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 20px;
+            padding: 2.5rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(66, 133, 244, 0.2);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transform-style: preserve-3d;
+            cursor: pointer;
+        }
+
+        .card:hover {
+            transform: translateY(-20px) rotateX(5deg);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3), 
+                        0 0 100px rgba(66, 133, 244, 0.2);
+            border-color: rgba(66, 133, 244, 0.5);
+        }
+
+        .card-icon {
+            width: 80px;
+            height: 80px;
+            background: rgba(66, 133, 244, 0.1);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: var(--google-blue);
+        }
+
+        .card h3 {
+            font-size: 1.8rem;
+            margin-bottom: 1rem;
+            color: #93c5fd;
+        }
+
+        .card p {
+            color: var(--text-gray);
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Interactive Demo Section */
+        .interactive-demo {
+            padding: 8rem 5%;
+            background: rgba(15, 23, 42, 0.7);
+            border-radius: 40px;
+            margin: 0 5% 8rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .demo-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 3rem;
+        }
+
+        .search-simulator {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(30, 41, 59, 0.9);
+            border-radius: 20px;
+            padding: 3rem;
+            border: 1px solid rgba(66, 133, 244, 0.3);
+        }
+
+        .search-box {
+            width: 100%;
+            padding: 1.5rem;
+            font-size: 1.2rem;
+            background: rgba(15, 23, 42, 0.8);
+            border: 2px solid rgba(66, 133, 244, 0.4);
+            border-radius: 15px;
+            color: white;
+            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+        }
+
+        .search-box:focus {
+            outline: none;
+            border-color: var(--google-blue);
+            box-shadow: 0 0 20px rgba(66, 133, 244, 0.3);
+        }
+
+        .results-container {
+            display: grid;
+            gap: 1rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.5s ease;
+        }
+
+        .search-simulator.active .results-container {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .result-item {
+            background: rgba(66, 133, 244, 0.1);
+            border-radius: 10px;
+            padding: 1.5rem;
+            border-left: 4px solid var(--google-blue);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .result-item:hover {
+            background: rgba(66, 133, 244, 0.2);
+            transform: translateX(10px);
+        }
+
+        /* Stats Section */
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            flex-wrap: wrap;
+            margin-top: 5rem;
+        }
+
+        .stat-item {
+            text-align: center;
+            animation: countUp 2s ease-out forwards;
+        }
+
+        @keyframes countUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .stat-number {
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--google-blue), var(--google-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: var(--text-gray);
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+        /* Footer */
+        footer {
+            padding: 4rem 5%;
+            text-align: center;
+            border-top: 1px solid rgba(66, 133, 244, 0.2);
+            background: rgba(15, 23, 42, 0.5);
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin: 2rem 0;
+            flex-wrap: wrap;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: var(--text-gray);
+            transition: color 0.3s ease;
+        }
+
+        .contact-item:hover {
+            color: var(--google-blue);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5rem; }
+            .integration-cards { grid-template-columns: 1fr; }
+            .stats { gap: 2rem; }
+            .stat-number { font-size: 2.5rem; }
+            .contact-info { flex-direction: column; gap: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Animated Background Particles -->
+    <div class="particles" id="particles"></div>
+
+    <!-- Header -->
+    <header>
+        <div class="logo-container">
+            <div class="logo">CastorDoc</div>
+            <div class="google-badge">
+                <i class="fab fa-google"></i>
+                Google Cloud Build Partner
+            </div>
+        </div>
+        <nav>
+            <a href="#integration" class="nav-link">Integration</a>
+            <a href="#demo" class="nav-link">Demo</a>
+            <a href="mailto:amaury@castordoc.cc" class="nav-link">Contact</a>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Automated Data Catalog for Google Cloud</h1>
+        <p>CastorDoc seamlessly integrates with BigQuery, Looker, and Vertex AI to provide a unified, intelligent data discovery platform. Search your data like Google and get instant context for analysis.</p>
+        <a href="#demo" class="cta-button">
+            <i class="fas fa-rocket"></i>
+            Try Interactive Demo
+        </a>
+        
+        <div class="stats">
+            <div class="stat-item" style="animation-delay: 0.2s">
+                <div class="stat-number" data-target="70">0</div>
+                <div class="stat-label">Less Manual Work</div>
+            </div>
+            <div class="stat-item" style="animation-delay: 0.4s">
+                <div class="stat-number" data-target="90">0</div>
+                <div class="stat-label">Faster Data Discovery</div>
+            </div>
+            <div class="stat-item" style="animation-delay: 0.6s">
+                <div class="stat-number" data-target="100">0</div>
+                <div class="stat-label">Google Cloud Integrated</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Integration Showcase -->
+    <section class="integration-showcase" id="integration">
+        <h2 class="section-title">Seamless Google Cloud Integration</h2>
+        
+        <div class="integration-cards">
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-database"></i>
+                </div>
+                <h3>BigQuery Native</h3>
+                <p>Automatic metadata extraction, schema discovery, and end-to-end lineage tracking directly from your BigQuery datasets. Real-time synchronization ensures your catalog is always up-to-date.</p>
+                <div class="feature-tags">
+                    <span class="tag">Auto Discovery</span>
+                    <span class="tag">Data Lineage</span>
+                    <span class="tag">Real-time Sync</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-chart-line"></i>
+                </div>
+                <h3>Looker Enhanced</h3>
+                <p>Embed business context, definitions, and usage notes directly into Looker and Looker Studio. Transform BI tools into trusted self-service portals with integrated data governance.</p>
+                <div class="feature-tags">
+                    <span class="tag">Context Embedding</span>
+                    <span class="tag">Self-Service BI</span>
+                    <span class="tag">Governance</span>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-icon">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <h3>AI-Powered with Vertex AI</h3>
+                <p>Leverage Google's AI capabilities to auto-generate descriptions, suggest relationships, and enable natural language search across your data assets. Make data discovery intelligent.</p>
+                <div class="feature-tags">
+                    <span class="tag">Auto Documentation</span>
+                    <span class="tag">Smart Search</span>
+                    <span class="tag">ML Powered</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Interactive Demo Section -->
+    <section class="interactive-demo" id="demo">
+        <h2 class="section-title">Experience CastorDoc Search</h2>
+        
+        <div class="demo-container">
+            <div class="search-simulator" id="searchSimulator">
+                <input type="text" 
+                       class="search-box" 
+                       id="searchInput"
+                       placeholder="Try searching: 'customer retention last quarter' or 'monthly revenue by region'"
+                       autocomplete="off">
+                
+                <div class="results-container" id="resultsContainer">
+                    <div class="result-item">
+                        <div>
+                            <h4>customers_monthly_retention</h4>
+                            <p>BigQuery Table • Updated 2 hours ago</p>
+                            <p class="metadata">Contains: customer_id, retention_score, cohort_month, region</p>
+                        </div>
+                        <i class="fas fa-external-link-alt"></i>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div>
+                            <h4>revenue_analytics_dashboard</h4>
+                            <p>Looker Dashboard • Owned by Analytics Team</p>
+                            <p class="metadata">Key metrics: MRR, ARR, growth_rate, regional_breakdown</p>
+                        </div>
+                        <i class="fas fa-external-link-alt"></i>
+                    </div>
+                    
+                    <div class="result-item">
+                        <div>
+                            <h4>sales_transactions_2024</h4>
+                            <p>BigQuery Table • 1.2M rows • PII: Yes</p>
+                            <p class="metadata">Columns: transaction_id, customer_id, amount, region, product_category</p>
+                        </div>
+                        <i class="fas fa-external-link-alt"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="demo-description">
+                <h3>Search Your Data Like Google</h3>
+                <p>Type any business question or data term to see how CastorDoc instantly provides relevant datasets, dashboards, and documentation from your Google Cloud environment.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="logo-container">
+            <div class="logo">CastorDoc</div>
+            <div class="tagline">Automated Data Catalog for Google Cloud</div>
+        </div>
+        
+        <div class="contact-info">
+            <a href="https://castordoc.cc" class="contact-item" target="_blank">
+                <i class="fas fa-globe"></i>
+                castordoc.cc
+            </a>
+            <a href="mailto:amaury@castordoc.cc" class="contact-item">
+                <i class="fas fa-envelope"></i>
+                amaury@castordoc.cc
+            </a>
+            <div class="contact-item">
+                <i class="fas fa-map-marker-alt"></i>
+                Paris, France
+            </div>
+        </div>
+        
+        <p class="copyright">© 2024 CastorDoc. Google Cloud Build Partner. Inspired by internal tools from Uber, Airbnb, Lyft, and Spotify.</p>
+    </footer>
+
+    <script>
+        // Create animated particles
+        function createParticles() {
+            const particlesContainer = document.getElementById('particles');
+            const particleCount = 50;
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.classList.add('particle');
+                
+                // Random properties
+                const size = Math.random() * 20 + 5;
+                const x = Math.random() * 100;
+                const y = Math.random() * 100;
+                const duration = Math.random() * 20 + 10;
+                const delay = Math.random() * 5;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${x}%`;
+                particle.style.top = `${y}%`;
+                particle.style.animationDuration = `${duration}s`;
+                particle.style.animationDelay = `${delay}s`;
+                particle.style.opacity = Math.random() * 0.3 + 0.1;
+                
+                particlesContainer.appendChild(particle);
+            }
+        }
+
+        // Interactive search simulation
+        function setupSearchDemo() {
+            const searchInput = document.getElementById('searchInput');
+            const searchSimulator = document.getElementById('searchSimulator');
+            const resultsContainer = document.getElementById('resultsContainer');
+            
+            // Predefined search suggestions
+            const suggestions = [
+                "customer retention last quarter",
+                "monthly revenue by region",
+                "user engagement metrics",
+                "sales transactions 2024",
+                "product analytics dashboard"
+            ];
+            
+            let currentSuggestion = 0;
+            let typingInterval;
+            
+            // Auto-typing effect
+            function startAutoTyping() {
+                clearInterval(typingInterval);
+                let text = suggestions[currentSuggestion];
+                let i = 0;
+                
+                searchInput.value = '';
+                searchSimulator.classList.remove('active');
+                
+                typingInterval = setInterval(() => {
+                    if (i <= text.length) {
+                        searchInput.value = text.substring(0, i);
+                        i++;
+                        
+                        // Show results when typing starts
+                        if (i > 3) {
+                            searchSimulator.classList.add('active');
+                        }
+                    } else {
+                        clearInterval(typingInterval);
+                        setTimeout(() => {
+                            currentSuggestion = (currentSuggestion + 1) % suggestions.length;
+                            startAutoTyping();
+                        }, 2000);
+                    }
+                }, 100);
+            }
+            
+            // Manual typing interaction
+            searchInput.addEventListener('focus', () => {
+                clearInterval(typingInterval);
+                searchSimulator.classList.add('active');
+            });
+            
+            searchInput.addEventListener('blur', () => {
+                if (!searchInput.value) {
+                    searchSimulator.classList.remove('active');
+                    startAutoTyping();
+                }
+            });
+            
+            // Start auto-typing on load
+            setTimeout(startAutoTyping, 1000);
+            
+            // Click result items
+            document.querySelectorAll('.result-item').forEach(item => {
+                item.addEventListener('click', () => {
+                    item.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        item.style.transform = '';
+                    }, 300);
+                });
+            });
+        }
+
+        // Animated counter for stats
+        function animateCounters() {
+            const counters = document.querySelectorAll('.stat-number');
+            const speed = 200; // Lower = faster
+            
+            counters.forEach(counter => {
+                const target = +counter.getAttribute('data-target');
+                const increment = target / speed;
+                let current = 0;
+                
+                const updateCounter = () => {
+                    if (current < target) {
+                        current += increment;
+                        counter.textContent = Math.ceil(current) + '%';
+                        setTimeout(updateCounter, 1);
+                    } else {
+                        counter.textContent = target + '%';
+                    }
+                };
+                
+                // Start animation when element is in viewport
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            updateCounter();
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.5 });
+                
+                observer.observe(counter);
+            });
+        }
+
+        // Card hover effects
+        function setupCardInteractions() {
+            const cards = document.querySelectorAll('.card');
+            
+            cards.forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    
+                    const rotateY = (x - centerX) / 25;
+                    const rotateX = (centerY - y) / 25;
+                    
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) translateZ(20px)`;
+                });
+                
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0) rotateY(0) translateZ(0)';
+                });
+            });
+        }
+
+        // Smooth scrolling for navigation
+        function setupSmoothScroll() {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const targetId = this.getAttribute('href');
+                    if (targetId === '#') return;
+                    
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 80,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        }
+
+        // Initialize all effects when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            setupSearchDemo();
+            animateCounters();
+            setupCardInteractions();
+            setupSmoothScroll();
+            
+            // Add parallax effect to hero section
+            window.addEventListener('scroll', () => {
+                const scrolled = window.pageYOffset;
+                const hero = document.querySelector('.hero');
+                if (hero) {
+                    hero.style.transform = `translateY(${scrolled * 0.05}px)`;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
